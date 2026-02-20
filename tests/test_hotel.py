@@ -111,6 +111,45 @@ class TestHotel(unittest.TestCase):
             success = False
         self.assertTrue(success)
 
+    # Negative Test Cases
+
+    def test_create_hotel_with_invalid_data(self):
+        """N1: Test creating hotel with missing/invalid data."""
+        hotel1 = Hotel("H100", "Invalid Hotel", "Location", -10)
+        result1 = hotel1.create()
+        self.assertFalse(result1)
+
+        hotel2 = Hotel("H101", "Invalid Hotel", "Location", "fifty")
+        result2 = hotel2.create()
+        self.assertFalse(result2)
+
+        hotel3 = Hotel("", "Valid Name", "Location", 10)
+        result3 = hotel3.create()
+        self.assertFalse(result3)
+
+    def test_delete_nonexistent_hotel(self):
+        """N2: Test deleting a non-existent hotel."""
+        hotel = Hotel("H999", "Nonexistent", "Nowhere", 10)
+        result = hotel.delete()
+        self.assertFalse(result)
+
+    def test_load_corrupted_json_hotels(self):
+        """N6: Test loading corrupted JSON file."""
+        os.makedirs("data", exist_ok=True)
+        with open(self.test_data_file, 'w', encoding='utf-8') as f:
+            f.write("{ invalid json content }")
+
+        hotels = Hotel.load_all()
+        self.assertEqual(hotels, {})
+
+    def test_reserve_room_when_full(self):
+        """N7: Test reserving a room when hotel is full."""
+        hotel = Hotel("H102", "Full Hotel", "City", 1, 0)
+        hotel.create()
+
+        result = hotel.reserve_room()
+        self.assertFalse(result)
+
 
 if __name__ == '__main__':
     unittest.main()
