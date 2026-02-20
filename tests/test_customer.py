@@ -93,6 +93,31 @@ class TestCustomer(unittest.TestCase):
             success = False
         self.assertTrue(success)
 
+    # Negative Test Cases
+
+    def test_create_customer_with_invalid_data_types(self):
+        """N3: Test creating customer with invalid data types."""
+        customer1 = Customer(None, "Name", "email@test.com", "555-1234")
+        result1 = customer1.create()
+        self.assertFalse(result1)
+
+        customer2 = Customer("C100", 12345, "email@test.com", "555-1234")
+        result2 = customer2.create()
+        self.assertFalse(result2)
+
+        customer3 = Customer("C101", "Name", "", "555-1234")
+        result3 = customer3.create()
+        self.assertFalse(result3)
+
+    def test_load_corrupted_json_customers(self):
+        """N6: Test loading corrupted JSON file."""
+        os.makedirs("data", exist_ok=True)
+        with open(self.test_data_file, 'w', encoding='utf-8') as f:
+            f.write("{ this is not valid json }")
+
+        customers = Customer.load_all()
+        self.assertEqual(customers, {})
+
 
 if __name__ == '__main__':
     unittest.main()
