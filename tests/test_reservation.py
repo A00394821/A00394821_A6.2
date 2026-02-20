@@ -107,6 +107,38 @@ class TestReservation(unittest.TestCase):
         hotels = Hotel.load_all()
         self.assertEqual(hotels["H002"]["available_rooms"], 4)
 
+    # Negative Test Cases
+
+    def test_create_reservation_nonexistent_customer(self):
+        """N4: Test creating reservation for non-existent customer."""
+        reservation = Reservation("R100", "C999", "H001",
+                                  "2024-07-01", "2024-07-05", "301")
+        result = reservation.create()
+        self.assertFalse(result)
+
+    def test_create_reservation_nonexistent_hotel(self):
+        """N4: Test creating reservation for non-existent hotel."""
+        reservation = Reservation("R101", "C001", "H999",
+                                  "2024-08-01", "2024-08-05", "302")
+        result = reservation.create()
+        self.assertFalse(result)
+
+    def test_cancel_nonexistent_reservation(self):
+        """N5: Test canceling a non-existent reservation."""
+        reservation = Reservation("R999", "C001", "H001",
+                                  "2024-09-01", "2024-09-05", "303")
+        result = reservation.cancel()
+        self.assertFalse(result)
+
+    def test_load_corrupted_json_reservations(self):
+        """N6: Test loading corrupted JSON file."""
+        os.makedirs("data", exist_ok=True)
+        with open(self.test_reservation_file, 'w', encoding='utf-8') as f:
+            f.write("{ bad json data }")
+
+        reservations = Reservation.load_all()
+        self.assertEqual(reservations, {})
+
 
 if __name__ == '__main__':
     unittest.main()
