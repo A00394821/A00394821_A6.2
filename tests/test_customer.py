@@ -1,3 +1,4 @@
+# REQ-3: Unit tests for Customer class
 """Unit tests for Customer class."""
 
 import json
@@ -13,6 +14,7 @@ class TestCustomer(unittest.TestCase):
     def setUp(self):
         """Set up test environment before each test."""
         self.test_data_file = "data/customers.json"
+        # Clean up any existing test data
         if os.path.exists(self.test_data_file):
             os.remove(self.test_data_file)
 
@@ -28,6 +30,7 @@ class TestCustomer(unittest.TestCase):
         result = customer.create()
         self.assertTrue(result)
 
+        # Verify customer was saved to file
         customers = Customer.load_all()
         self.assertIn("C001", customers)
         self.assertEqual(customers["C001"]["name"], "John Doe")
@@ -38,9 +41,11 @@ class TestCustomer(unittest.TestCase):
                             "555-5678")
         customer.create()
 
+        # Delete the customer
         result = customer.delete()
         self.assertTrue(result)
 
+        # Verify customer was removed
         customers = Customer.load_all()
         self.assertNotIn("C002", customers)
 
@@ -50,10 +55,12 @@ class TestCustomer(unittest.TestCase):
                             "555-9999")
         customer.create()
 
+        # Modify customer
         result = customer.modify(name="Robert Johnson",
                                  email="robert@example.com")
         self.assertTrue(result)
 
+        # Verify modifications
         customers = Customer.load_all()
         self.assertEqual(customers["C003"]["name"], "Robert Johnson")
         self.assertEqual(customers["C003"]["email"], "robert@example.com")
@@ -64,6 +71,7 @@ class TestCustomer(unittest.TestCase):
                             "555-1111")
         customer.create()
 
+        # Load the customer
         loaded = Customer.load_from_file("C004")
         self.assertIsNotNone(loaded)
         self.assertEqual(loaded.customer_id, "C004")
@@ -79,6 +87,7 @@ class TestCustomer(unittest.TestCase):
         customer1.create()
         customer2.create()
 
+        # Load all customers
         customers = Customer.load_all()
         self.assertEqual(len(customers), 2)
         self.assertIn("C005", customers)
@@ -88,6 +97,7 @@ class TestCustomer(unittest.TestCase):
         """Test displaying customer information."""
         customer = Customer("C007", "Display Test", "display@example.com",
                             "555-7777")
+        # Just verify it doesn't raise an exception
         try:
             customer.display()
             success = True
@@ -99,29 +109,35 @@ class TestCustomer(unittest.TestCase):
 
     def test_create_customer_with_invalid_data_types(self):
         """N3: Test creating customer with invalid data types."""
+        # Invalid customer_id (None)
         customer1 = Customer(None, "Name", "email@test.com", "555-1234")
         result1 = customer1.create()
         self.assertFalse(result1)
 
+        # Invalid name (number instead of string)
         customer2 = Customer("C100", 12345, "email@test.com", "555-1234")
         result2 = customer2.create()
         self.assertFalse(result2)
 
+        # Empty email
         customer3 = Customer("C101", "Name", "", "555-1234")
         result3 = customer3.create()
         self.assertFalse(result3)
 
     def test_load_corrupted_json_customers(self):
         """N6: Test loading corrupted JSON file."""
+        # Write corrupted JSON to file
         os.makedirs("data", exist_ok=True)
         with open(self.test_data_file, 'w', encoding='utf-8') as f:
             f.write("{ this is not valid json }")
 
+        # Try to load - should return empty dict and print error
         customers = Customer.load_all()
         self.assertEqual(customers, {})
 
     def test_load_all_when_file_missing(self):
         """Test loading customers when file doesn't exist."""
+        # File was already deleted in setUp
         customers = Customer.load_all()
         self.assertEqual(customers, {})
 

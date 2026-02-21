@@ -1,3 +1,4 @@
+# REQ-1: Reservation abstraction
 """Reservation class for Hotel Reservation System."""
 
 import json
@@ -32,6 +33,7 @@ class Reservation:
         self.check_out_date = check_out_date
         self.room_number = room_number
 
+    # REQ-5: Validate input data; errors printed, execution continues
     def _validate(self):  # pylint: disable=too-many-return-statements
         """
         Validate reservation data including foreign key constraints.
@@ -58,6 +60,7 @@ class Reservation:
             print("Error: room_number must be a non-empty string")
             return False
 
+        # Validate foreign keys
         customers = Customer.load_all()
         if self.customer_id not in customers:
             print(f"Error: Customer {self.customer_id} does not exist")
@@ -70,7 +73,7 @@ class Reservation:
 
         return True
 
-    def create(self):
+    def create(self):  # REQ-2: Create Reservation
         """
         Create and save a new reservation to the data file.
 
@@ -101,7 +104,7 @@ class Reservation:
             print(f"Error creating reservation: {e}")
             return False
 
-    def cancel(self):
+    def cancel(self):  # REQ-2: Cancel Reservation
         """
         Cancel (delete) the reservation from the data file.
 
@@ -174,9 +177,9 @@ class Reservation:
                 with open(Reservation.DATA_FILE, 'r', encoding='utf-8') as f:
                     return json.load(f)
             return {}
-        except json.JSONDecodeError as e:
+        except json.JSONDecodeError as e:  # REQ-5: corrupted file
             print(f"Error decoding JSON file: {e}")
             return {}
-        except OSError as e:
+        except OSError as e:  # REQ-5: file I/O error
             print(f"Error loading reservations: {e}")
             return {}

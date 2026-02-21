@@ -1,3 +1,4 @@
+# REQ-1: Customer abstraction
 """Customer class for Hotel Reservation System."""
 
 import json
@@ -24,6 +25,7 @@ class Customer:
         self.email = email
         self.phone = phone
 
+    # REQ-5: Validate input data; errors printed, execution continues
     def _validate(self):
         """
         Validate customer data.
@@ -45,7 +47,7 @@ class Customer:
             return False
         return True
 
-    def create(self):
+    def create(self):  # REQ-2: Create Customer
         """
         Create and save a new customer to the data file.
 
@@ -73,7 +75,7 @@ class Customer:
             print(f"Error creating customer: {e}")
             return False
 
-    def delete(self):
+    def delete(self):  # REQ-2: Delete Customer
         """
         Delete the customer from the data file.
 
@@ -92,14 +94,15 @@ class Customer:
             print(f"Error deleting customer: {e}")
             return False
 
-    def display(self):
+    def display(self):  # REQ-2: Display Customer
         """Display customer information."""
         print(f"\nCustomer ID: {self.customer_id}")
         print(f"Name: {self.name}")
         print(f"Email: {self.email}")
         print(f"Phone: {self.phone}")
 
-    def modify(self, name=None, email=None, phone=None):
+    def modify(self, name=None, email=None,  # REQ-2: Modify Customer
+               phone=None):
         """
         Modify customer information.
 
@@ -185,9 +188,9 @@ class Customer:
                 with open(Customer.DATA_FILE, 'r', encoding='utf-8') as f:
                     return json.load(f)
             return {}
-        except json.JSONDecodeError as e:
+        except json.JSONDecodeError as e:  # REQ-5: corrupted file
             print(f"Error decoding JSON file: {e}")
             return {}
-        except OSError as e:
+        except OSError as e:  # REQ-5: file I/O error
             print(f"Error loading customers: {e}")
             return {}

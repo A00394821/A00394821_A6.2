@@ -1,3 +1,4 @@
+# REQ-1: Hotel abstraction
 """Hotel class for Hotel Reservation System."""
 
 import json
@@ -29,6 +30,7 @@ class Hotel:
         self.available_rooms = (available_rooms if available_rooms is not None
                                 else total_rooms)
 
+    # REQ-5: Validate input data; errors printed, execution continues
     def _validate(self):  # pylint: disable=too-many-return-statements
         """
         Validate hotel data.
@@ -56,7 +58,7 @@ class Hotel:
             return False
         return True
 
-    def create(self):
+    def create(self):  # REQ-2: Create Hotel
         """
         Create and save a new hotel to the data file.
 
@@ -85,7 +87,7 @@ class Hotel:
             print(f"Error creating hotel: {e}")
             return False
 
-    def delete(self):
+    def delete(self):  # REQ-2: Delete Hotel
         """
         Delete the hotel from the data file.
 
@@ -104,7 +106,7 @@ class Hotel:
             print(f"Error deleting hotel: {e}")
             return False
 
-    def display(self):
+    def display(self):  # REQ-2: Display Hotel
         """Display hotel information."""
         print(f"\nHotel ID: {self.hotel_id}")
         print(f"Name: {self.name}")
@@ -112,7 +114,8 @@ class Hotel:
         print(f"Total Rooms: {self.total_rooms}")
         print(f"Available Rooms: {self.available_rooms}")
 
-    def modify(self, name=None, location=None, total_rooms=None):
+    def modify(self, name=None, location=None,  # REQ-2: Modify Hotel
+               total_rooms=None):
         """
         Modify hotel information.
 
@@ -146,7 +149,7 @@ class Hotel:
             print(f"Error modifying hotel: {e}")
             return False
 
-    def reserve_room(self):
+    def reserve_room(self):  # REQ-2: Reserve a Room
         """
         Reserve a room in the hotel (decrease available rooms).
 
@@ -171,7 +174,7 @@ class Hotel:
             print(f"Error reserving room: {e}")
             return False
 
-    def cancel_reservation(self):
+    def cancel_reservation(self):  # REQ-2: Cancel Reservation
         """
         Cancel a reservation (increase available rooms).
 
@@ -249,9 +252,9 @@ class Hotel:
                 with open(Hotel.DATA_FILE, 'r', encoding='utf-8') as f:
                     return json.load(f)
             return {}
-        except json.JSONDecodeError as e:
+        except json.JSONDecodeError as e:  # REQ-5: corrupted file
             print(f"Error decoding JSON file: {e}")
             return {}
-        except OSError as e:
+        except OSError as e:  # REQ-5: file I/O error
             print(f"Error loading hotels: {e}")
             return {}

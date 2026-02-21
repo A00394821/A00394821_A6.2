@@ -1,3 +1,4 @@
+# REQ-3: Unit tests for Hotel class
 """Unit tests for Hotel class."""
 
 import json
@@ -13,6 +14,7 @@ class TestHotel(unittest.TestCase):
     def setUp(self):
         """Set up test environment before each test."""
         self.test_data_file = "data/hotels.json"
+        # Clean up any existing test data
         if os.path.exists(self.test_data_file):
             os.remove(self.test_data_file)
 
@@ -27,6 +29,7 @@ class TestHotel(unittest.TestCase):
         result = hotel.create()
         self.assertTrue(result)
 
+        # Verify hotel was saved to file
         hotels = Hotel.load_all()
         self.assertIn("H001", hotels)
         self.assertEqual(hotels["H001"]["name"], "Grand Hotel")
@@ -38,9 +41,11 @@ class TestHotel(unittest.TestCase):
         hotel = Hotel("H002", "Beach Resort", "Miami", 50)
         hotel.create()
 
+        # Delete the hotel
         result = hotel.delete()
         self.assertTrue(result)
 
+        # Verify hotel was removed
         hotels = Hotel.load_all()
         self.assertNotIn("H002", hotels)
 
@@ -49,9 +54,11 @@ class TestHotel(unittest.TestCase):
         hotel = Hotel("H003", "Mountain Lodge", "Denver", 75)
         hotel.create()
 
+        # Modify hotel
         result = hotel.modify(name="Mountain Resort", location="Aspen")
         self.assertTrue(result)
 
+        # Verify modifications
         hotels = Hotel.load_all()
         self.assertEqual(hotels["H003"]["name"], "Mountain Resort")
         self.assertEqual(hotels["H003"]["location"], "Aspen")
@@ -62,9 +69,11 @@ class TestHotel(unittest.TestCase):
         hotel = Hotel("H004", "City Hotel", "Chicago", 10)
         hotel.create()
 
+        # Reserve a room
         result = hotel.reserve_room()
         self.assertTrue(result)
 
+        # Verify available rooms decreased
         hotels = Hotel.load_all()
         self.assertEqual(hotels["H004"]["available_rooms"], 9)
 
@@ -73,9 +82,11 @@ class TestHotel(unittest.TestCase):
         hotel = Hotel("H005", "Downtown Hotel", "Seattle", 20, 15)
         hotel.create()
 
+        # Cancel a reservation (increase available rooms)
         result = hotel.cancel_reservation()
         self.assertTrue(result)
 
+        # Verify available rooms increased
         hotels = Hotel.load_all()
         self.assertEqual(hotels["H005"]["available_rooms"], 16)
 
@@ -84,6 +95,7 @@ class TestHotel(unittest.TestCase):
         hotel = Hotel("H006", "Airport Hotel", "LAX", 200)
         hotel.create()
 
+        # Load the hotel
         loaded = Hotel.load_from_file("H006")
         self.assertIsNotNone(loaded)
         self.assertEqual(loaded.hotel_id, "H006")
@@ -98,6 +110,7 @@ class TestHotel(unittest.TestCase):
         hotel1.create()
         hotel2.create()
 
+        # Load all hotels
         hotels = Hotel.load_all()
         self.assertEqual(len(hotels), 2)
         self.assertIn("H007", hotels)
@@ -106,6 +119,7 @@ class TestHotel(unittest.TestCase):
     def test_display_hotel(self):
         """Test displaying hotel information."""
         hotel = Hotel("H009", "Display Hotel", "Portland", 30)
+        # Just verify it doesn't raise an exception
         try:
             hotel.display()
             success = True
@@ -117,14 +131,17 @@ class TestHotel(unittest.TestCase):
 
     def test_create_hotel_with_invalid_data(self):
         """N1: Test creating hotel with missing/invalid data."""
+        # Invalid total_rooms (negative number)
         hotel1 = Hotel("H100", "Invalid Hotel", "Location", -10)
         result1 = hotel1.create()
         self.assertFalse(result1)
 
+        # Invalid total_rooms (string instead of int)
         hotel2 = Hotel("H101", "Invalid Hotel", "Location", "fifty")
         result2 = hotel2.create()
         self.assertFalse(result2)
 
+        # Empty hotel_id
         hotel3 = Hotel("", "Valid Name", "Location", 10)
         result3 = hotel3.create()
         self.assertFalse(result3)
@@ -137,10 +154,12 @@ class TestHotel(unittest.TestCase):
 
     def test_load_corrupted_json_hotels(self):
         """N6: Test loading corrupted JSON file."""
+        # Write corrupted JSON to file
         os.makedirs("data", exist_ok=True)
         with open(self.test_data_file, 'w', encoding='utf-8') as f:
             f.write("{ invalid json content }")
 
+        # Try to load - should return empty dict and print error
         hotels = Hotel.load_all()
         self.assertEqual(hotels, {})
 
@@ -149,6 +168,7 @@ class TestHotel(unittest.TestCase):
         hotel = Hotel("H102", "Full Hotel", "City", 1, 0)
         hotel.create()
 
+        # Try to reserve when no rooms available
         result = hotel.reserve_room()
         self.assertFalse(result)
 

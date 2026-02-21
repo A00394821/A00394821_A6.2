@@ -1,3 +1,4 @@
+# REQ-3: Unit tests for Reservation class
 """Unit tests for Reservation class."""
 
 import json
@@ -18,11 +19,13 @@ class TestReservation(unittest.TestCase):
         self.test_customer_file = "data/customers.json"
         self.test_hotel_file = "data/hotels.json"
 
+        # Clean up any existing test data
         for file in [self.test_reservation_file, self.test_customer_file,
                      self.test_hotel_file]:
             if os.path.exists(file):
                 os.remove(file)
 
+        # Create test customer and hotel
         self.customer = Customer("C001", "Test Customer",
                                  "test@example.com", "555-0001")
         self.customer.create()
@@ -44,6 +47,7 @@ class TestReservation(unittest.TestCase):
         result = reservation.create()
         self.assertTrue(result)
 
+        # Verify reservation was saved to file
         reservations = Reservation.load_all()
         self.assertIn("R001", reservations)
         self.assertEqual(reservations["R001"]["customer_id"], "C001")
@@ -55,9 +59,11 @@ class TestReservation(unittest.TestCase):
                                   "2024-02-01", "2024-02-05", "102")
         reservation.create()
 
+        # Cancel the reservation
         result = reservation.cancel()
         self.assertTrue(result)
 
+        # Verify reservation was removed
         reservations = Reservation.load_all()
         self.assertNotIn("R002", reservations)
 
@@ -67,6 +73,7 @@ class TestReservation(unittest.TestCase):
                                   "2024-03-01", "2024-03-05", "103")
         reservation.create()
 
+        # Load the reservation
         loaded = Reservation.load_from_file("R003")
         self.assertIsNotNone(loaded)
         self.assertEqual(loaded.reservation_id, "R003")
@@ -85,6 +92,7 @@ class TestReservation(unittest.TestCase):
         reservation1.create()
         reservation2.create()
 
+        # Load all reservations
         reservations = Reservation.load_all()
         self.assertEqual(len(reservations), 2)
         self.assertIn("R004", reservations)
@@ -92,20 +100,25 @@ class TestReservation(unittest.TestCase):
 
     def test_reservation_with_hotel_integration(self):
         """Test reservation integration with hotel room management."""
+        # Create a hotel with limited rooms
         hotel = Hotel("H002", "Small Hotel", "Test Town", 5, 5)
         hotel.create()
 
+        # Create a customer
         customer = Customer("C002", "Another Customer",
                             "another@example.com", "555-0002")
         customer.create()
 
+        # Create reservation
         reservation = Reservation("R006", "C002", "H002",
                                   "2024-06-01", "2024-06-05", "201")
         result = reservation.create()
         self.assertTrue(result)
 
+        # Reserve room in hotel
         hotel.reserve_room()
 
+        # Verify room was reserved
         hotels = Hotel.load_all()
         self.assertEqual(hotels["H002"]["available_rooms"], 4)
 
@@ -134,10 +147,12 @@ class TestReservation(unittest.TestCase):
 
     def test_load_corrupted_json_reservations(self):
         """N6: Test loading corrupted JSON file."""
+        # Write corrupted JSON to file
         os.makedirs("data", exist_ok=True)
         with open(self.test_reservation_file, 'w', encoding='utf-8') as f:
             f.write("{ bad json data }")
 
+        # Try to load - should return empty dict and print error
         reservations = Reservation.load_all()
         self.assertEqual(reservations, {})
 
