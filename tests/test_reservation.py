@@ -1,7 +1,9 @@
 """Unit tests for Reservation class."""
 
+import json
 import unittest
 import os
+from unittest.mock import patch
 from customer import Customer
 from hotel import Hotel
 from reservation import Reservation
@@ -137,6 +139,50 @@ class TestReservation(unittest.TestCase):
             f.write("{ bad json data }")
 
         reservations = Reservation.load_all()
+        self.assertEqual(reservations, {})
+
+    def test_create_reservation_with_invalid_data(self):
+        """Test creating reservation with invalid data."""
+        reservation1 = Reservation("", "C001", "H001",
+                                   "2024-10-01", "2024-10-05", "304")
+        result1 = reservation1.create()
+        self.assertFalse(result1)
+
+        reservation2 = Reservation("R102", "C001", "H001",
+                                   None, "2024-10-05", "305")
+        result2 = reservation2.create()
+        self.assertFalse(result2)
+
+    def test_create_duplicate_reservation(self):
+        """Test creating a reservation with duplicate ID."""
+        reservation1 = Reservation("R200", "C001", "H001",
+                                   "2024-11-01", "2024-11-05", "401")
+        reservation1.create()
+        reservation2 = Reservation("R200", "C001", "H001",
+                                   "2024-12-01", "2024-12-05", "402")
+        result = reservation2.create()
+        self.assertFalse(result)
+
+    def test_load_nonexistent_reservation(self):
+        """Test loading a reservation that doesn't exist."""
+        loaded = Reservation.load_from_file("R888")
+        self.assertIsNone(loaded)
+
+    def test_load_from_file_key_error(self):
+        """Test load_from_file handles malformed JSON records."""
+        os.makedirs("data", exist_ok=True)
+        with open(Reservation.DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump({"R400": {"bad_field": "no data"}}, f)
+        loaded = Reservation.load_from_file("R400")
+        self.assertIsNone(loaded)
+
+    def test_load_all_os_error(self):
+        """Test load_all handles OSError when reading file."""
+        Reservation("R306", "C001", "H001",
+                    "2024-01-01", "2024-01-05", "101").create()
+        with patch("builtins.open",
+                   side_effect=OSError("permission denied")):
+            reservations = Reservation.load_all()
         self.assertEqual(reservations, {})
 
 

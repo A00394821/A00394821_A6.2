@@ -1,7 +1,9 @@
 """Unit tests for Customer class."""
 
+import json
 import unittest
 import os
+from unittest.mock import patch
 from customer import Customer
 
 
@@ -116,6 +118,50 @@ class TestCustomer(unittest.TestCase):
             f.write("{ this is not valid json }")
 
         customers = Customer.load_all()
+        self.assertEqual(customers, {})
+
+    def test_load_all_when_file_missing(self):
+        """Test loading customers when file doesn't exist."""
+        customers = Customer.load_all()
+        self.assertEqual(customers, {})
+
+    def test_modify_customer_phone(self):
+        """Test modifying the phone field."""
+        customer = Customer("C301", "Name", "email@test.com", "555-0001")
+        customer.create()
+        result = customer.modify(phone="555-9999")
+        self.assertTrue(result)
+        customers = Customer.load_all()
+        self.assertEqual(customers["C301"]["phone"], "555-9999")
+
+    def test_create_customer_invalid_phone(self):
+        """Test validation rejects empty phone."""
+        customer = Customer("C300", "Name", "email@test.com", "")
+        result = customer.create()
+        self.assertFalse(result)
+
+    def test_delete_nonexistent_customer(self):
+        """Test deleting a non-existent customer."""
+        customer = Customer("C999", "Nonexistent", "none@test.com",
+                            "555-0000")
+        result = customer.delete()
+        self.assertFalse(result)
+
+    def test_load_from_file_key_error(self):
+        """Test load_from_file handles malformed JSON records."""
+        os.makedirs("data", exist_ok=True)
+        with open(Customer.DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump({"C400": {"bad_field": "no name"}}, f)
+        loaded = Customer.load_from_file("C400")
+        self.assertIsNone(loaded)
+
+    def test_load_all_os_error(self):
+        """Test load_all handles OSError when reading file."""
+        os.makedirs("data", exist_ok=True)
+        Customer("C305", "Name", "e@e.com", "555-0005").create()
+        with patch("builtins.open",
+                   side_effect=OSError("permission denied")):
+            customers = Customer.load_all()
         self.assertEqual(customers, {})
 
 

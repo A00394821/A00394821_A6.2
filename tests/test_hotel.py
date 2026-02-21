@@ -1,7 +1,9 @@
 """Unit tests for Hotel class."""
 
+import json
 import unittest
 import os
+from unittest.mock import patch
 from hotel import Hotel
 
 
@@ -149,6 +151,74 @@ class TestHotel(unittest.TestCase):
 
         result = hotel.reserve_room()
         self.assertFalse(result)
+
+    def test_modify_nonexistent_hotel(self):
+        """Test modifying a hotel that doesn't exist."""
+        hotel = Hotel("H998", "Nonexistent", "Nowhere", 10)
+        result = hotel.modify(name="New Name")
+        self.assertFalse(result)
+
+    def test_cancel_reservation_when_full(self):
+        """Test canceling reservation when all rooms available."""
+        hotel = Hotel("H103", "Full Availability", "City", 10, 10)
+        hotel.create()
+        result = hotel.cancel_reservation()
+        self.assertFalse(result)
+
+    def test_reserve_room_nonexistent_hotel(self):
+        """Test reserving room in nonexistent hotel."""
+        hotel = Hotel("H997", "Nonexistent", "Nowhere", 10)
+        result = hotel.reserve_room()
+        self.assertFalse(result)
+
+    def test_cancel_reservation_not_in_file(self):
+        """Test cancel_reservation when hotel not found in file."""
+        hotel = Hotel("H210", "Name", "City", 10, 5)
+        result = hotel.cancel_reservation()
+        self.assertFalse(result)
+
+    def test_create_duplicate_hotel(self):
+        """Test creating a hotel with duplicate ID."""
+        hotel1 = Hotel("H204", "First", "City", 10)
+        hotel1.create()
+        hotel2 = Hotel("H204", "Second", "City", 20)
+        result = hotel2.create()
+        self.assertFalse(result)
+
+    def test_create_hotel_invalid_name(self):
+        """Test validation rejects empty name."""
+        hotel = Hotel("H200", "", "City", 10)
+        result = hotel.create()
+        self.assertFalse(result)
+
+    def test_create_hotel_invalid_location(self):
+        """Test validation rejects empty location."""
+        hotel = Hotel("H201", "Name", "", 10)
+        result = hotel.create()
+        self.assertFalse(result)
+
+    def test_create_hotel_invalid_available_rooms_type(self):
+        """Test validation rejects non-integer available_rooms."""
+        hotel = Hotel("H202", "Name", "City", 10)
+        hotel.available_rooms = "five"
+        result = hotel.create()
+        self.assertFalse(result)
+
+    def test_load_from_file_key_error(self):
+        """Test load_from_file handles malformed JSON records."""
+        os.makedirs("data", exist_ok=True)
+        with open(Hotel.DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump({"H300": {"bad_field": "no name"}}, f)
+        loaded = Hotel.load_from_file("H300")
+        self.assertIsNone(loaded)
+
+    def test_load_all_os_error(self):
+        """Test load_all handles OSError when reading file."""
+        Hotel("H301", "Name", "City", 10).create()
+        with patch("builtins.open",
+                   side_effect=OSError("permission denied")):
+            hotels = Hotel.load_all()
+        self.assertEqual(hotels, {})
 
 
 if __name__ == '__main__':
