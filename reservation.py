@@ -11,6 +11,7 @@ class Reservation:
 
     DATA_FILE = "data/reservations.json"
 
+    # pylint: disable=too-many-arguments,too-many-positional-arguments
     def __init__(self, reservation_id, customer_id, hotel_id,
                  check_in_date, check_out_date, room_number):
         """
@@ -31,7 +32,7 @@ class Reservation:
         self.check_out_date = check_out_date
         self.room_number = room_number
 
-    def _validate(self):
+    def _validate(self):  # pylint: disable=too-many-return-statements
         """
         Validate reservation data including foreign key constraints.
 

@@ -9,6 +9,7 @@ class Hotel:
 
     DATA_FILE = "data/hotels.json"
 
+    # pylint: disable=too-many-arguments,too-many-positional-arguments
     def __init__(self, hotel_id, name, location, total_rooms,
                  available_rooms=None):
         """
@@ -28,7 +29,7 @@ class Hotel:
         self.available_rooms = (available_rooms if available_rooms is not None
                                 else total_rooms)
 
-    def _validate(self):
+    def _validate(self):  # pylint: disable=too-many-return-statements
         """
         Validate hotel data.
 
